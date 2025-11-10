@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>停車位置記錄器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-4">
+  <div class="w-full max-w-md bg-white shadow-lg rounded-2xl p-6 mt-10">
+    <h1 class="text-2xl font-bold text-center mb-4">🚗 停車位置記錄器</h1>
+
+    <!-- 暱稱 -->
+    <label class="block mb-2 font-semibold">暱稱：</label>
+    <input id="nickname" type="text" placeholder="請輸入暱稱"
+      class="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-blue-400">
+
+    <!-- 選擇停車位置 -->
+    <label class="block mb-2 font-semibold">停車位置：</label>
+    <select id="position" class="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-blue-400">
+      <option value="">請選擇</option>
+      <option value="左前">左前</option>
+      <option value="左後">左後</option>
+      <option value="右前">右前</option>
+      <option value="右後">右後</option>
+      <option value="其他">其他</option>
+    </select>
+
+    <!-- 其他位置輸入 -->
+    <input id="customPosition" type="text" placeholder="請輸入自訂位置"
+      class="w-full p-2 border rounded mb-4 hidden focus:ring-2 focus:ring-blue-400">
+
+    <!-- 記錄按鈕 -->
+    <button id="saveBtn"
+      class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition">
+      記錄停車位置
+    </button>
+
+    <!-- 顯示紀錄 -->
+    <h2 class="text-xl font-semibold mt-6 mb-2">📝 所有紀錄</h2>
+    <div id="records" class="space-y-2 text-sm text-gray-700"></div>
+  </div>
+
+  <script>
+    const positionSelect = document.getElementById('position');
+    const customInput = document.getElementById('customPosition');
+    const saveBtn = document.getElementById('saveBtn');
+    const recordsDiv = document.getElementById('records');
+
+    // 顯示/隱藏「其他」輸入框
+    positionSelect.addEventListener('change', () => {
+      if (positionSelect.value === '其他') {
+        customInput.classList.remove('hidden');
+      } else {
+        customInput.classList.add('hidden');
+        customInput.value = '';
+      }
+    });
+
+    // 取得紀錄
+    function loadRecords() {
+      const data = JSON.parse(localStorage.getItem('parkingRecords') || '[]');
+      recordsDiv.innerHTML = '';
+      if (data.length === 0) {
+        recordsDiv.innerHTML = '<p class="text-gray-500">目前沒有任何紀錄。</p>';
+      } else {
+        data.forEach(rec => {
+          const div = document.createElement('div');
+          div.className = 'border p-2 rounded bg-gray-50';
+          div.innerHTML = `<strong>${rec.name}</strong> 停在 <span class="text-blue-600">${rec.position}</span>（${rec.time}）`;
+          recordsDiv.appendChild(div);
+        });
+      }
+    }
+
+    // 儲存紀錄
+    saveBtn.addEventListener('click', () => {
+      const name = document.getElementById('nickname').value.trim();
+      let position = positionSelect.value;
+      const custom = customInput.value.trim();
+
+      if (!name) return alert('請輸入暱稱');
+      if (!position) return alert('請選擇停車位置');
+      if (position === '其他' && !custom) return alert('請輸入自訂位置');
+      if (position === '其他') position = custom;
+
+      const record = {
+        name,
+        position,
+        time: new Date().toLocaleString()
+      };
+
+      const data = JSON.parse(localStorage.getItem('parkingRecords') || '[]');
+      data.unshift(record);
+      localStorage.setItem('parkingRecords', JSON.stringify(data));
+
+      loadRecords();
+      alert('✅ 已記錄成功！');
+    });
+
+    // 初始化顯示
+    loadRecords();
+  </script>
+</body>
+</html>
